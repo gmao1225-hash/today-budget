@@ -40,7 +40,7 @@ function useCountUp(target: number) {
 const input =
   "h-14 w-full rounded-2xl bg-surface px-4 text-lg text-ink placeholder:text-ink-subtle outline-none focus:bg-canvas focus:ring-2 focus:ring-primary";
 const primaryBtn =
-  "h-14 rounded-2xl bg-primary text-[17px] font-semibold text-white transition active:scale-[0.97] active:bg-primary-strong";
+  "h-14 rounded-2xl bg-primary text-[17px] font-bold text-ink transition active:scale-[0.97] active:bg-primary-strong";
 
 export default function Home() {
   const [data, setData] = useState<Data | null>(null);
@@ -76,10 +76,10 @@ function Setup({ save }: { save: (d: Data) => void }) {
           if (allowance > 0 && payday) save({ allowance, payday, spends: [] });
         }}
       >
-        <h1 className="text-[34px] leading-tight font-bold tracking-tight">
+        <h1 className="font-cute text-[38px] leading-tight">
           오늘 얼마<br />써도 될까요?
         </h1>
-        <p className="mt-3 text-[17px] text-ink-muted">용돈이랑 다음 용돈날만 알려 주세요.</p>
+        <p className="mt-3 text-[17px] text-ink-muted">용돈이랑 다음 용돈날만 알려 주세요 🐷</p>
 
         <label className="mt-12 block">
           <span className="text-sm text-ink-muted">남은 용돈</span>
@@ -104,14 +104,19 @@ function Main({ data, save }: { data: Data; save: (d: Data | null) => void }) {
   const { perDay, spentToday, left } = todayLeft(data.allowance, data.payday, data.spends, today);
   const shown = useCountUp(left);
   const todaySpends = data.spends.filter((s) => s.date === today);
+  // 남은 비율에 따라 기분 이모지: 넉넉 → 아슬 → 초과
+  const mood = left < 0 ? "😱" : left >= perDay / 2 ? "😎" : "🥲";
   const used = perDay > 0 ? Math.min(1, spentToday / perDay) : 1;
 
   return (
     <main className="mx-auto w-full max-w-md flex-1 space-y-3 px-4 pt-14 pb-10">
-      {/* 큰 숫자 카드: 애플 위젯처럼 흰 카드 하나에 핵심 숫자 하나 */}
+      {/* 큰 숫자 카드: 흰 카드 하나에 핵심 숫자 하나 */}
       <section className="rise rounded-[28px] bg-canvas p-7">
-        <p className="text-[15px] text-ink-muted">오늘 쓸 수 있는 돈</p>
-        <p className={`mt-1 text-[52px] leading-none font-extrabold tracking-tight tabular-nums ${shown < 0 ? "text-danger" : ""}`}
+        <div className="flex items-start justify-between">
+          <p className="text-[15px] text-ink-muted">💸 오늘 쓸 수 있는 돈</p>
+          <span className="text-4xl" aria-hidden>{mood}</span>
+        </div>
+        <p className={`font-cute text-[56px] leading-none tabular-nums ${shown < 0 ? "text-danger" : ""}`}
           aria-live="polite">
           {won(shown)}
         </p>
@@ -142,7 +147,7 @@ function Main({ data, save }: { data: Data; save: (d: Data | null) => void }) {
             }
             setTimeout(() => setToast(""), 2000);
           }}
-          className="mt-5 h-12 w-full rounded-2xl bg-primary-weak text-[15px] font-semibold text-primary transition active:scale-[0.97]"
+          className="mt-5 h-12 w-full rounded-2xl bg-primary-weak text-[15px] font-bold text-ink transition active:scale-[0.97]"
         >
           친구한테 공유하기
         </button>
@@ -150,12 +155,12 @@ function Main({ data, save }: { data: Data; save: (d: Data | null) => void }) {
 
       <section className="rise grid grid-cols-2 gap-3" style={{ animationDelay: "60ms" }}>
         <div className="rounded-3xl bg-canvas p-5">
-          <p className="text-[13px] text-ink-muted">용돈날까지</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{daysLeft(today, data.payday)}일</p>
+          <p className="text-[13px] text-ink-muted">📅 용돈날까지</p>
+          <p className="mt-1 font-cute text-[28px] tabular-nums">{daysLeft(today, data.payday)}일</p>
         </div>
         <div className="rounded-3xl bg-canvas p-5">
-          <p className="text-[13px] text-ink-muted">다음 용돈날</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{data.payday.slice(5).replace("-", ".")}</p>
+          <p className="text-[13px] text-ink-muted">🎁 다음 용돈날</p>
+          <p className="mt-1 font-cute text-[28px] tabular-nums">{data.payday.slice(5).replace("-", ".")}</p>
         </div>
       </section>
 
@@ -204,7 +209,7 @@ function Main({ data, save }: { data: Data; save: (d: Data | null) => void }) {
       )}
 
       {toast && (
-        <div role="status" className="fixed inset-x-0 bottom-8 mx-auto w-fit rounded-full bg-ink px-5 py-3 text-[15px] text-white shadow-[0_8px_24px_rgba(0,27,55,0.2)]">
+        <div role="status" className="fixed inset-x-0 bottom-8 mx-auto w-fit rounded-full bg-ink px-5 py-3 text-[15px] text-white shadow-[0_8px_24px_rgba(43,26,14,0.2)]">
           {toast}
         </div>
       )}
